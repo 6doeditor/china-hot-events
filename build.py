@@ -256,7 +256,7 @@ def render_media_block(kind: str, caption: str, fields: list[tuple[str, str]]) -
         for src in shown:
             parts.append(f'<img src="{html.escape(src, quote=True)}" alt="{alt}" loading="lazy" referrerpolicy="no-referrer">')
         for url in images:
-            parts.append(_media_link("圖片網址：", url))
+            parts.append(_media_link("图片网址：", url))
     else:
         poster = next((v for v in locals_ if _local_exists(v)), "")
         for v in locals_:
@@ -289,11 +289,11 @@ def render_media_block(kind: str, caption: str, fields: list[tuple[str, str]]) -
                 parts.append(
                     f'<p class="video-go"><a class="video-btn" href="{html.escape(url, quote=True)}" rel="noopener noreferrer" target="_blank">前往原貼文觀看影片</a></p>'
                 )
-            parts.append(_media_link("影片網址：", url))
+            parts.append(_media_link("影片网址：", url))
         if not videos and poster:
             parts.append(f'<img src="{html.escape(poster, quote=True)}" alt="{alt}" loading="lazy">')
     for url in sources:
-        parts.append(_media_link("來源網址：", url))
+        parts.append(_media_link("来源网址：", url))
     parts.append("</figure>")
     return "\n".join(parts)
 
@@ -308,8 +308,8 @@ def render_body(body: str) -> str:
         if not stripped:
             i += 1
             continue
-        if stripped.startswith("【配圖】") or stripped.startswith("【影片】"):
-            kind = "image" if stripped.startswith("【配圖】") else "video"
+        if stripped.startswith(("【配圖】", "【配图】", "【影片】", "【视频】")):
+            kind = "image" if stripped.startswith(("【配圖】", "【配图】")) else "video"
             caption = stripped[4:].strip()
             fields: list[tuple[str, str]] = []
             i += 1
@@ -319,10 +319,15 @@ def render_body(body: str) -> str:
                     i += 1
                     break
                 matched = False
-                for key in ("本地檔", "圖片網址", "影片網址", "來源網址"):
-                    prefix = key + "："
+                for raw_key, norm_key in (
+                    ("本地檔", "本地檔"), ("本地档", "本地檔"),
+                    ("圖片網址", "圖片網址"), ("图片网址", "圖片網址"),
+                    ("影片網址", "影片網址"), ("影片网址", "影片網址"), ("视频网址", "影片網址"),
+                    ("來源網址", "來源網址"), ("来源网址", "來源網址"),
+                ):
+                    prefix = raw_key + "："
                     if nxt.startswith(prefix):
-                        fields.append((key, nxt[len(prefix):].strip()))
+                        fields.append((norm_key, nxt[len(prefix):].strip()))
                         matched = True
                         break
                 if not matched:
